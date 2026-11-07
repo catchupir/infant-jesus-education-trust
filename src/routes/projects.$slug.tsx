@@ -11,10 +11,10 @@ export const Route = createFileRoute("/projects/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData.project.title} | Infant Jesus Education Charitable Trust` },
-      { name: "description", content: loaderData.project.solution },
-      { property: "og:title", content: loaderData.project.title },
-      { property: "og:description", content: loaderData.project.tagline },
+      { title: `${loaderData?.project.title ?? "Project"} | Infant Jesus Education Charitable Trust` },
+      { name: "description", content: loaderData?.project.solution ?? "Project" },
+      { property: "og:title", content: loaderData?.project.title ?? "Project" },
+      { property: "og:description", content: loaderData?.project.tagline ?? "Project" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
