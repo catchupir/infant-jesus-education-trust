@@ -25,11 +25,11 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-header-foreground">{t("nav.projects")}</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-header-muted">
-            <li><Link className="hover:text-header-foreground" to="/projects/higher-secondary-block">Higher Secondary Block</Link></li>
-            <li><Link className="hover:text-header-foreground" to="/projects/science-computer-labs">Science &amp; Computer Labs</Link></li>
-            <li><Link className="hover:text-header-foreground" to="/projects/safe-restrooms">Safe Restrooms</Link></li>
-            <li><Link className="hover:text-header-foreground" to="/projects/library">Library</Link></li>
-            <li><Link className="hover:text-header-foreground" to="/projects/sponsor-a-child">Sponsor a Child</Link></li>
+            <li><Link className="hover:text-header-foreground" to="/projects/$slug" params={{ slug: "higher-secondary-block" }}>Higher Secondary Block</Link></li>
+            <li><Link className="hover:text-header-foreground" to="/projects/$slug" params={{ slug: "science-computer-labs" }}>Science &amp; Computer Labs</Link></li>
+            <li><Link className="hover:text-header-foreground" to="/projects/$slug" params={{ slug: "safe-restrooms" }}>Safe Restrooms</Link></li>
+            <li><Link className="hover:text-header-foreground" to="/projects/$slug" params={{ slug: "library" }}>Library</Link></li>
+            <li><Link className="hover:text-header-foreground" to="/projects/$slug" params={{ slug: "sponsor-a-child" }}>Sponsor a Child</Link></li>
             <li><Link className="hover:text-header-foreground" to="/transparency">{t("nav.transparency")}</Link></li>
           </ul>
         </nav>

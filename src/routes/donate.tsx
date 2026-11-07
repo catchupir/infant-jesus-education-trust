@@ -5,14 +5,14 @@ import { PROJECTS, SITE } from "@/lib/content";
 import { useLanguage } from "@/lib/language";
 
 type Search = {
-  project?: string;
-  amount?: string;
+  project?: string | undefined;
+  amount?: string | undefined;
 };
 
 export const Route = createFileRoute("/donate")({
   validateSearch: (search: Record<string, unknown>): Search => ({
-    project: typeof search.project === "string" ? search.project : undefined,
-    amount: typeof search.amount === "string" ? search.amount : undefined,
+    project: typeof search["project"] === "string" ? search["project"] : undefined,
+    amount: typeof search["amount"] === "string" ? search["amount"] : undefined,
   }),
   head: () => ({
     meta: [
