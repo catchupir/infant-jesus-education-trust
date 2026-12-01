@@ -8,6 +8,25 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   tanstackStart: {
+    pages: [
+      { path: "/" },
+      { path: "/about" },
+      { path: "/impact" },
+      { path: "/projects" },
+      { path: "/projects/higher-secondary-block" },
+      { path: "/projects/science-computer-labs" },
+      { path: "/projects/safe-restrooms" },
+      { path: "/projects/library" },
+      { path: "/projects/sponsor-a-child" },
+      { path: "/donate" },
+      { path: "/transparency" },
+      { path: "/gallery" },
+      { path: "/contact" },
+      { path: "/privacy" },
+      { path: "/terms" },
+      { path: "/refund" },
+    ],
+    prerender: { enabled: true, autoStaticPathsDiscovery: false },
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
