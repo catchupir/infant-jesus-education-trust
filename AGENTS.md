@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- The contact form submits directly to the managed database with anonymous insert-only access so it remains functional in static exports; anonymous reads stay blocked.

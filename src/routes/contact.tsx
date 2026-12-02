@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { PageHero } from "@/components/page-hero";
+import { supabase } from "@/integrations/supabase/client";
+import { contactTopics, contactSubmissionSchema } from "@/lib/contact-validation";
 import { SITE } from "@/lib/content";
 
 export const Route = createFileRoute("/contact")({
@@ -25,11 +27,44 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
-const TOPICS = ["Donation", "CSR / company funding", "School visit", "Other"];
-
 function Contact() {
   const [sent, setSent] = useState(false);
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const [topic, setTopic] = useState<(typeof contactTopics)[number]>("Donation");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+
+    const formData = new FormData(event.currentTarget);
+    const submission = contactSubmissionSchema.safeParse(
+      Object.fromEntries(formData.entries()),
+    );
+
+    if (!submission.success) {
+      setError("Please check your details and try again.");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const { error: insertError } = await supabase
+        .from("contact_submissions")
+        .insert(submission.data);
+
+      if (insertError) {
+        setError("We couldn't save your message right now. Please try again.");
+        return;
+      }
+
+      setSent(true);
+    } catch {
+      setError("We couldn't save your message right now. Please try again.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   const mapsEmbed =
     "https://www.google.com/maps?q=MJXF%2BX77%20Madurai%20Main%20Rd%20Nagamangalam%20Tiruchirappalli%20Tamil%20Nadu%20620012&output=embed";
@@ -53,54 +88,57 @@ function Contact() {
               <div className="text-4xl">✉️</div>
               <h2 className="mt-3 text-2xl font-bold">Message received</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Thank you for writing about "{topic}". The Trust will reply on the contact details
-                you shared. For anything urgent, please call.
+                Thank you for writing about "{topic}". Your message has been saved for the Trust.
+                For anything urgent, please call.
               </p>
-              <button type="button" className="btn btn-outline mt-6" onClick={() => setSent(false)}>
+              <button
+                type="button"
+                className="btn btn-outline mt-6"
+                onClick={() => {
+                  setTopic("Donation");
+                  setSent(false);
+                }}
+              >
                 Send another message
               </button>
             </div>
           ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
-              className="grid gap-4"
-            >
+            <form onSubmit={handleSubmit} className="grid gap-4">
               <h2 className="text-xl font-bold">Write to us</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label" htmlFor="c-name">Name</label>
-                  <input id="c-name" required className="input" autoComplete="name" />
+                  <input id="c-name" name="name" required maxLength={100} className="input" autoComplete="name" />
                 </div>
                 <div>
                   <label className="label" htmlFor="c-phone">Phone</label>
-                  <input id="c-phone" type="tel" className="input" autoComplete="tel" />
+                  <input id="c-phone" name="phone" type="tel" maxLength={40} className="input" autoComplete="tel" />
                 </div>
               </div>
               <div>
                 <label className="label" htmlFor="c-email">Email</label>
-                <input id="c-email" type="email" required className="input" autoComplete="email" />
+                <input id="c-email" name="email" type="email" required maxLength={255} className="input" autoComplete="email" />
               </div>
               <div>
                 <label className="label" htmlFor="c-topic">What is this about?</label>
-                <select id="c-topic" className="input" value={topic} onChange={(e) => setTopic(e.target.value)}>
-                  {TOPICS.map((t) => (
+                <select id="c-topic" name="topic" className="input" value={topic} onChange={(e) => setTopic(e.target.value as (typeof contactTopics)[number])}>
+                  {contactTopics.map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="label" htmlFor="c-message">Message</label>
-                <textarea id="c-message" rows={5} required className="input" />
+                <textarea id="c-message" name="message" rows={5} required maxLength={5000} className="input" />
               </div>
-              <button type="submit" className="btn btn-primary w-full text-base">
-                Send message
+              {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
+              <button type="submit" className="btn btn-primary w-full text-base" disabled={sending}>
+                {sending ? "Sending…" : "Send message"}
               </button>
               <p className="text-xs text-muted-foreground">
-                Messages go to the Trust's office. Company and CSR enquiries: please include your
-                organisation name and budget range so we can prepare the right materials.
+                Your message is saved for the Trust. Email alerts to catchupir@gmail.com are not
+                active yet. Company and CSR enquiries: please include your organisation name and
+                budget range.
               </p>
             </form>
           )}
